@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
 
-const { createAuthor, getAuthors ,getAuthorById } = require('../controllers/authorcontroller');
+const { createAuthor, getAuthors ,getAuthorById } = require('../controllers/authorController');
 const { validateAuthor } = require('../middleware/validate');
-const { protect } = require('../middleware/authmiddlewares');
+const { protect, admin } = require('../middleware/authmiddlewares');
 
-router.post('/', protect, validateAuthor, createAuthor);
-router.post('/:id', getAuthorById);
+router.post('/', protect, admin , validateAuthor, createAuthor);
+router.get('/:id', getAuthorById);
 router.get('/', getAuthors);
 
 module.exports = router;

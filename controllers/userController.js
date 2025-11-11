@@ -1,45 +1,76 @@
 const mongoose = require('mongoose');
-const User = require('../models/user');
 const jwt = require('jsonwebtoken');
+const User = require('../models/user');
+const bcrypt = require('bcryptjs');
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '1d' });
+// Generate JWT Token
+
+const generateToken = (id, role) => {
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, {
+    expiresIn: '7d',
+  });
 };
 
-// ✅ Fix: use capitalized "User" instead of lowercase "user"
+// Register User or Admin
 exports.registerUser = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
-    const exists = await User.findOne({ email }); // FIXED
-    if (exists) return res.status(400).json({ error: 'User already exists' });
+    const existingUser = await User.findOne({ email });
+    if (existingUser)
+      return res.status(400).json({ error: 'User already exists' });
 
-    const newUser = await User.create({ name, email, password }); // FIXED variable name
+    const user = await User.create({
+      name,
+      email,
+      password,
+      role: role || 'user', 
+    });
 
     res.status(201).json({
-      message: 'User registered successfully',
-      user: { id: newUser._id, name: newUser.name, email: newUser.email, role: newUser.role }
+      message: `User (${user.role}) registered successfully`,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     });
   } catch (err) {
     next(err);
   }
 };
 
+//  Login User or Admin
 exports.loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email }); // FIXED
-    if (!user || !(await user.matchPassword(password)))
-      return res.status(401).json({ error: 'Invalid email or password' });
+    const user = await User.findOne({ email });
+    if (!user)
+      return res.status(400).json({ error: 'Invalid email or password' });
 
-    res.json({
-      message: 'Login successful',
-      token: generateToken(user._id),
-      user: { id: user._id, name: user.name, email: user.email, role: user.role }
+    const isMatch = await user.matchPassword(password);
+    if (!isMatch)
+      return res.status(400).json({ error: 'Invalid email or password' });
+
+    const token = generateToken(user._id, user.role);
+
+    res.status(200).json({
+      message: `${user.role === 'admin' ? 'Admin' : 'User'} login successful`,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      token,
     });
   } catch (err) {
     next(err);
   }
 };
+
+
+
 

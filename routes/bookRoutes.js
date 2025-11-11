@@ -7,16 +7,16 @@ const {
   searchBooksByAuthor,
   updateBook,
   deleteBook
-} = require('../controllers/bookcontroller');
+} = require('../controllers/bookController');
 
 const { validateBook } = require('../middleware/validate');
 const { protect } = require('../middleware/authmiddlewares');
 
-router.post('/create', protect, validateBook, createBook); // Create book
-router.get('/allbooks', getBooks);                                // Get all books
-router.get('/search', searchBooksByAuthor);               // Search by author
-router.post('/update/:id', protect, updateBook);          // Update book
-router.post('/delete/:id', protect, deleteBook);          // Delete book
+router.post('/create', protect, validateBook, createBook); 
+router.get('/allbooks', getBooks);                                
+router.get('/search', searchBooksByAuthor);              
+router.post('/update/:id', protect, updateBook);         
+router.post('/delete/:id', protect, deleteBook);         
 
 module.exports = router;
 

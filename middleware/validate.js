@@ -1,13 +1,12 @@
 const Joi = require('joi');
 
-/* ===========================================
-   🧑‍💻 1. Register Validation
-=========================================== */
+//Register Validation
 exports.validateRegister = (req, res, next) => {
   const schema = Joi.object({
     name: Joi.string().min(2).required(),
     email: Joi.string().email().required(),
     password: Joi.string().min(6).required(),
+    role: Joi.string().valid('user', 'admin').optional(), 
   });
 
   const { error } = schema.validate(req.body);
@@ -17,9 +16,8 @@ exports.validateRegister = (req, res, next) => {
   next();
 };
 
-/* ===========================================
-   🔐 2. Login Validation
-=========================================== */
+
+//login Validation
 exports.validateLogin = (req, res, next) => {
   const schema = Joi.object({
     email: Joi.string().email().required(),
@@ -33,9 +31,7 @@ exports.validateLogin = (req, res, next) => {
   next();
 };
 
-/* ===========================================
-   🧑‍🎓 3. Author Validation
-=========================================== */
+//Author Validation
 exports.validateAuthor = (req, res, next) => {
   const schema = Joi.object({
     name: Joi.string().min(2).required(),
@@ -49,9 +45,7 @@ exports.validateAuthor = (req, res, next) => {
   next();
 };
 
-/* ===========================================
-   📚 4. Book Validation
-=========================================== */
+//Book Validation
 exports.validateBook = (req, res, next) => {
   const schema = Joi.object({
     title: Joi.string().min(1).required(),

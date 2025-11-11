@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Book = require('../models/book');
 const Author = require('../models/author');
 
-// ✅ Create Book
+//  Create Book
 exports.createBook = async (req, res, next) => {
   try {
     const { author } = req.body;
@@ -20,7 +20,7 @@ exports.createBook = async (req, res, next) => {
   }
 };
 
-// ✅ Get All Books with Pagination
+//  Get All Books with Pagination
 exports.getBooks = async (req, res, next) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -47,7 +47,7 @@ exports.getBooks = async (req, res, next) => {
   }
 };
 
-// ✅ Search Books by Author Name
+// Search Books by Author Name
 exports.searchBooksByAuthor = async (req, res, next) => {
   try {
     const q = (req.query.author || req.query.name || '').trim();
@@ -74,7 +74,7 @@ exports.searchBooksByAuthor = async (req, res, next) => {
   }
 };
 
-// ✅ Update Book
+// Update Book
 exports.updateBook = async (req, res, next) => {
   try {
     if (req.body.author) {
@@ -100,7 +100,7 @@ exports.updateBook = async (req, res, next) => {
   }
 };
 
-// ✅ Delete Book
+// Delete Book
 exports.deleteBook = async (req, res, next) => {
   try {
     const book = await Book.findByIdAndDelete(req.params.id);
